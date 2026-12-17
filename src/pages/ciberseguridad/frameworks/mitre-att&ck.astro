@@ -831,16 +831,20 @@ const markdownHtml = hasBody
   const detailExample = document.getElementById('detailExample')!;
 
   tacticBtns.forEach(btn => {
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-controls', 'tacticDetail');
     btn.addEventListener('click', () => {
-      tacticBtns.forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
+      tacticBtns.forEach(b => {
+        b.classList.toggle('selected', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
 
       detailTag.textContent  = btn.dataset.tag  || '';
       detailName.textContent = btn.dataset.name || '';
       detailDesc.textContent = btn.dataset.desc || '';
       detailExample.textContent = btn.dataset.example || '';
       detailPanel.style.display = 'block';
-      detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      detailPanel.scrollIntoView({ block: 'nearest' });
     });
   });
 

@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import StudyPaths from '../../components/hub-certificaciones.astro';
+import { paths } from '../../components/studyPaths';
+
+export function getStaticPaths() {
+  return paths.map(({ code }) => ({ params: { code } }));
+}
+
+const { code } = Astro.params;
+---
+<SiteLayout title={`${code} · Rutas de estudio`} noindex>
+  <h1>Ruta de estudio</h1>
+  <StudyPaths code={code} />
+</SiteLayout>

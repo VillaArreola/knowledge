@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = "Base de conocimiento técnico personal sobre redes, sistemas, ciberseguridad, cloud y programación.",
+  image = "/android-chrome-512x512.png",
+  canonicalURL = Astro.url.href,
+  noindex = false,
+} = Astro.props;
+
+const SITE_NAME = "Knowledge Base";
+const SITE_URL  = "https://kb.villaarreola.com";
+
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title} | {SITE_NAME}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonicalURL}>
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0b1220">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:url" content={canonicalURL}>
+  <meta property="og:title" content={`${title} | ${SITE_NAME}`}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={`${SITE_URL}${image}`}>
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:locale" content="es_ES">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content={`${title} | ${SITE_NAME}`}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={`${SITE_URL}${image}`}>
+
+  <!-- Fonts: Outfit (display) + JetBrains Mono (code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  {noindex && <meta name="robots" content="noindex" />}
+  <script is:inline>
+    try {
+      document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light');
+    } catch {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</head>
+<body>
+  <Navbar />
+  <main class="kb-shell" id="contenido" tabindex="-1">
+    <slot />
+  </main>
+  <Footer />
+</body>
+</html>

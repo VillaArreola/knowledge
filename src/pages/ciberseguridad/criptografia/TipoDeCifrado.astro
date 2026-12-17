@@ -108,7 +108,7 @@ const markdownHtml = hasBody
             <input type="text" id="rf-message" value="ATAQUEALAMANANA" placeholder="Escribe tu mensaje">
           </div>
           <div class="rail-rails">
-            <label>Rieles (claves):</label>
+            <label for="rf-rails">Rieles (claves):</label>
             <input type="range" id="rf-rails" min="2" max="6" value="3">
             <span id="rf-rails-val">3</span>
           </div>
@@ -273,18 +273,19 @@ const markdownHtml = hasBody
 
 <script>
   // Rail Fence Cipher Interactive Demo
-  document.getElementById('rf-rails').addEventListener('input', function() {
-    document.getElementById('rf-rails-val').textContent = this.value;
+  const railCount = document.querySelector<HTMLInputElement>('#rf-rails')!;
+  railCount.addEventListener('input', function() {
+    document.getElementById('rf-rails-val')!.textContent = this.value;
   });
 
-  document.getElementById('rf-encode').addEventListener('click', function() {
-    const message = document.getElementById('rf-message').value.toUpperCase().replace(/[^A-Z]/g, '');
-    const rails = parseInt(document.getElementById('rf-rails').value);
+  document.getElementById('rf-encode')!.addEventListener('click', function() {
+    const message = document.querySelector<HTMLInputElement>('#rf-message')!.value.toUpperCase().replace(/[^A-Z]/g, '');
+    const rails = railCount.valueAsNumber;
     
     if (!message) return;
 
     // Build the zigzag pattern
-    const fence = Array(rails).fill(null).map(() => []);
+    const fence: string[][] = Array.from({ length: rails }, () => []);
     let row = 0;
     let direction = 1;
     
@@ -323,7 +324,7 @@ const markdownHtml = hasBody
     // For simplicity, just show the encoded message
     const encoded = fence.flat().join('');
     
-    document.getElementById('rail-visual').textContent = visualLines.join('\n');
-    document.getElementById('rail-output').textContent = 'Resultado: ' + encoded;
+    document.getElementById('rail-visual')!.textContent = visualLines.join('\n');
+    document.getElementById('rail-output')!.textContent = 'Resultado: ' + encoded;
   });
 </script>

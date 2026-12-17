@@ -103,10 +103,10 @@ const markdownHtml = hasBody
               <!-- Sucursales -->
               <div class="ep-arch-panel">
                 <p class="ep-arch-panel-label">Sucursales</p>
-                <button class="ep-arch-node ep-arch-node--branch" data-conn="MPLS">🏢 Sede Central</button>
-                <button class="ep-arch-node ep-arch-node--branch" data-conn="Internet">🏬 Sucursal A</button>
-                <button class="ep-arch-node ep-arch-node--branch" data-conn="Internet">🏪 Sucursal B</button>
-                <button class="ep-arch-node ep-arch-node--branch" data-conn="LTE">👤 Teletrabajo</button>
+                <button class="ep-arch-node ep-arch-node--branch" data-conn="MPLS" aria-pressed="false">Sede Central</button>
+                <button class="ep-arch-node ep-arch-node--branch" data-conn="Internet" aria-pressed="false">Sucursal A</button>
+                <button class="ep-arch-node ep-arch-node--branch" data-conn="Internet" aria-pressed="false">Sucursal B</button>
+                <button class="ep-arch-node ep-arch-node--branch" data-conn="LTE" aria-pressed="false">Teletrabajo</button>
                 <div class="ep-arch-conn-tags">
                   <span class="ep-arch-tag" style="--c:#4299e1">MPLS</span>
                   <span class="ep-arch-tag" style="--c:#48bb78">Internet</span>
@@ -131,7 +131,6 @@ const markdownHtml = hasBody
                   <span>Monitoreo</span>
                   <span>Cifrado</span>
                 </div>
-                <p class="ep-arch-controller-hint" id="ep-arch-hint">Haz clic en un nodo para ver su conexión</p>
               </div>
 
               <!-- Flechas derecha -->
@@ -143,10 +142,10 @@ const markdownHtml = hasBody
               <!-- Destinos cloud -->
               <div class="ep-arch-panel">
                 <p class="ep-arch-panel-label">Destinos</p>
-                <div class="ep-arch-node ep-arch-node--cloud" style="--c:#f6ad55" data-path="Directo (Internet breakout)">☁️ AWS</div>
-                <div class="ep-arch-node ep-arch-node--cloud" style="--c:#4299e1" data-path="Directo (SaaS optimizado)">📧 Office 365</div>
-                <div class="ep-arch-node ep-arch-node--cloud" style="--c:#48bb78" data-path="Directo (salida local)">🌍 Internet</div>
-                <div class="ep-arch-node ep-arch-node--cloud" style="--c:#a78bfa" data-path="Backhaul (ruta segura)">🖥️ Data Center</div>
+                <button class="ep-arch-node ep-arch-node--cloud" style="--c:#f6ad55" data-path="Directo (Internet breakout)" aria-pressed="false">AWS</button>
+                <button class="ep-arch-node ep-arch-node--cloud" style="--c:#4299e1" data-path="Directo (SaaS optimizado)" aria-pressed="false">Office 365</button>
+                <button class="ep-arch-node ep-arch-node--cloud" style="--c:#48bb78" data-path="Directo (salida local)" aria-pressed="false">Internet</button>
+                <button class="ep-arch-node ep-arch-node--cloud" style="--c:#a78bfa" data-path="Backhaul (ruta segura)" aria-pressed="false">Data Center</button>
                 <div class="ep-arch-conn-tags">
                   <span class="ep-arch-tag" style="--c:#667eea">Directo</span>
                   <span class="ep-arch-tag" style="--c:#a78bfa">Backhaul</span>
@@ -155,8 +154,9 @@ const markdownHtml = hasBody
 
             </div>
           </div>
+          <p class="ep-arch-controller-hint" id="ep-arch-hint" role="status">Selecciona un nodo para ver su conexión.</p>
           <p class="ep-arch-note">
-            El SD-WAN Controller selecciona la ruta óptima para cada flujo según políticas configuradas y condiciones actuales de los enlaces. Haz clic en cualquier nodo para ver su tipo de conexión.
+            El SD-WAN Controller selecciona la ruta óptima para cada flujo según políticas configuradas y condiciones actuales de los enlaces.
           </p>
         </div>
       </section>
@@ -356,6 +356,7 @@ const markdownHtml = hasBody
     margin: 0 0 0.2rem;
   }
   .ep-arch-node {
+    min-height: 2.75rem;
     border-radius: 0.4rem;
     padding: 0.45rem 0.6rem;
     font-size: 0.78rem;
@@ -373,7 +374,7 @@ const markdownHtml = hasBody
   .ep-arch-node--branch.active {
     background: rgba(66, 153, 225, 0.22);
     border-color: #4299e1;
-    transform: translateX(3px);
+    text-decoration: underline;
   }
   .ep-arch-node--cloud {
     border: 1px solid rgba(102, 126, 234, 0.2);
@@ -385,7 +386,7 @@ const markdownHtml = hasBody
   .ep-arch-node--cloud:hover,
   .ep-arch-node--cloud.active {
     background: rgba(102, 126, 234, 0.14);
-    transform: translateX(-3px);
+    text-decoration: underline;
   }
   .ep-arch-conn-tags {
     display: flex;
@@ -483,14 +484,7 @@ const markdownHtml = hasBody
     padding: 0.12rem 0.4rem;
     border-radius: 0.2rem;
   }
-  .ep-arch-controller-hint {
-    font-size: 0.63rem;
-    color: rgba(255, 255, 255, 0.28);
-    margin: 0;
-    font-style: italic;
-    min-height: 1.2em;
-    transition: color 0.25s;
-  }
+  .ep-arch-controller-hint { font-size: .9375rem; color: var(--va-muted); margin-top: .5rem; }
   .ep-arch-controller-hint.ep-highlighted {
     color: #93c5fd;
     font-style: normal;
@@ -586,50 +580,20 @@ const markdownHtml = hasBody
 </style>
 
 <script>
-  const enrichedView = document.querySelector('[data-view="enriched"]');
-  if (enrichedView) {
-    const hint = enrichedView.querySelector('#ep-arch-hint');
-
-    enrichedView.querySelectorAll('.ep-arch-node--branch').forEach((node) => {
-      node.addEventListener('click', () => {
-        const isActive = node.classList.contains('active');
-        enrichedView.querySelectorAll('.ep-arch-node--branch').forEach(n => n.classList.remove('active'));
-        enrichedView.querySelectorAll('.ep-arch-node--cloud').forEach(n => n.classList.remove('active'));
-        if (!isActive) {
-          node.classList.add('active');
-          const conn = (node as HTMLElement).dataset.conn;
-          if (hint) {
-            hint.textContent = `Enlace activo: ${conn}`;
-            hint.classList.add('ep-highlighted');
-          }
-        } else {
-          if (hint) {
-            hint.textContent = 'Haz clic en un nodo para ver su conexión';
-            hint.classList.remove('ep-highlighted');
-          }
-        }
-      });
-    });
-
-    enrichedView.querySelectorAll('.ep-arch-node--cloud').forEach((node) => {
-      node.addEventListener('click', () => {
-        const isActive = node.classList.contains('active');
-        enrichedView.querySelectorAll('.ep-arch-node--cloud').forEach(n => n.classList.remove('active'));
-        enrichedView.querySelectorAll('.ep-arch-node--branch').forEach(n => n.classList.remove('active'));
-        if (!isActive) {
-          node.classList.add('active');
-          const path = (node as HTMLElement).dataset.path;
-          if (hint) {
-            hint.textContent = `Ruta: ${path}`;
-            hint.classList.add('ep-highlighted');
-          }
-        } else {
-          if (hint) {
-            hint.textContent = 'Haz clic en un nodo para ver su conexión';
-            hint.classList.remove('ep-highlighted');
-          }
-        }
-      });
+  const hint = document.getElementById('ep-arch-hint')!;
+  const promptText = hint.textContent;
+  const nodes = document.querySelectorAll<HTMLButtonElement>('.ep-arch-node');
+  for (const node of nodes) {
+    node.addEventListener('click', () => {
+      const selecting = node.getAttribute('aria-pressed') !== 'true';
+      for (const item of nodes) {
+        const active = selecting && item === node;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      }
+      const { conn, path } = node.dataset;
+      hint.textContent = selecting ? (conn ? 'Enlace activo: ' + conn : 'Ruta: ' + path) : promptText;
+      hint.classList.toggle('ep-highlighted', selecting);
     });
   }
 </script>

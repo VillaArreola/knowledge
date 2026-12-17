@@ -249,7 +249,7 @@ const markdownHtml = hasBody
             <div class="ep-csr-card active" data-card="0">
               <div class="ep-csr-card-inner">
                 <div class="ep-csr-card-icon">📝</div>
-                <div class="ep-csr-card-actor">👤 Entidad Final</div>
+                <div class="ep-csr-card-actor">Entidad final</div>
                 <h3>Generar CSR</h3>
                 <p>La <strong>Entidad Final</strong> genera un par de claves asimétricas (pública y privada) y crea una <em>Certificate Signing Request</em> que incluye su clave pública e información de identidad.</p>
                 <div class="ep-csr-card-tip">💡 La clave privada nunca sale de la entidad final</div>
@@ -258,7 +258,7 @@ const markdownHtml = hasBody
             <div class="ep-csr-card" data-card="1">
               <div class="ep-csr-card-inner">
                 <div class="ep-csr-card-icon">📨</div>
-                <div class="ep-csr-card-actor">👤 → 🔍 RA</div>
+                <div class="ep-csr-card-actor">Entidad final → RA</div>
                 <h3>Enviar a la RA</h3>
                 <p>La CSR se envía a la <strong>Autoridad de Registro (RA)</strong>, que actúa como puerta de entrada a la PKI y gestiona las solicitudes antes de que lleguen a la CA.</p>
                 <div class="ep-csr-card-tip">💡 La RA separa la verificación de la emisión</div>
@@ -267,7 +267,7 @@ const markdownHtml = hasBody
             <div class="ep-csr-card" data-card="2">
               <div class="ep-csr-card-inner">
                 <div class="ep-csr-card-icon">🔍</div>
-                <div class="ep-csr-card-actor">🔍 RA verificando</div>
+                <div class="ep-csr-card-actor">RA verificando</div>
                 <h3>Verificación de Identidad</h3>
                 <p>La <strong>RA verifica la identidad</strong> del solicitante mediante documentos oficiales, comprobaciones de dominio (DNS) u otros métodos según la política PKI establecida.</p>
                 <div class="ep-csr-card-tip">💡 El nivel de verificación varía según el tipo de certificado</div>
@@ -276,7 +276,7 @@ const markdownHtml = hasBody
             <div class="ep-csr-card" data-card="3">
               <div class="ep-csr-card-inner">
                 <div class="ep-csr-card-icon">✅</div>
-                <div class="ep-csr-card-actor">🔍 RA → 🏛️ CA</div>
+                <div class="ep-csr-card-actor">RA → CA</div>
                 <h3>Aprobación</h3>
                 <p>Si la identidad es válida, la <strong>RA aprueba la solicitud</strong> y la reenvía a la CA para emisión. Si la verificación falla, la solicitud es rechazada y se notifica al solicitante.</p>
                 <div class="ep-csr-card-tip">💡 La RA protege a la CA de solicitudes fraudulentas</div>
@@ -285,7 +285,7 @@ const markdownHtml = hasBody
             <div class="ep-csr-card" data-card="4">
               <div class="ep-csr-card-inner">
                 <div class="ep-csr-card-icon">🏛️</div>
-                <div class="ep-csr-card-actor">🏛️ CA emitiendo</div>
+                <div class="ep-csr-card-actor">CA emitiendo</div>
                 <h3>Emisión del Certificado</h3>
                 <p>La <strong>CA firma digitalmente el certificado</strong> con su clave privada, vinculando la clave pública del solicitante con su identidad verificada, según el estándar <strong>X.509 v3</strong>.</p>
                 <div class="ep-csr-card-tip">💡 La firma de la CA es la garantía de autenticidad</div>
@@ -294,7 +294,7 @@ const markdownHtml = hasBody
             <div class="ep-csr-card" data-card="5">
               <div class="ep-csr-card-inner">
                 <div class="ep-csr-card-icon">🌐</div>
-                <div class="ep-csr-card-actor">🗄️ Servidor de Directorio</div>
+                <div class="ep-csr-card-actor">Servidor de directorio</div>
                 <h3>Distribución</h3>
                 <p>El certificado se entrega a la entidad final y se publica en el <strong>Servidor de Directorio</strong>, desde donde cualquier tercero puede descargarlo para validar la identidad del titular.</p>
                 <div class="ep-csr-card-tip">💡 El certificado puede usarse en personas, dispositivos y apps</div>
