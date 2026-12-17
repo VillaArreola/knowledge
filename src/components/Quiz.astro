@@ -9,240 +9,122 @@ export interface Props {
   title?: string;
 }
 
-const { questions, title = "Quiz de Conocimientos" } = Astro.props;
+const { questions, title = 'Cuestionario' } = Astro.props;
 ---
 
-<section class="quiz-section">
-  <h2 class="section-title">
-    <span class="emoji">🎯</span>
-    {title}
-  </h2>
-  
-  <div class="quiz-container" id="quizContainer">
-    <!-- Quiz questions will be populated by JavaScript -->
+<section class="quiz-section" hidden>
+  <h2 class="section-title">{title}</h2>
+  <div id="quizContainer">
+    <span class="question-number" id="questionNumber"></span>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <h3 class="question-text" tabindex="-1" aria-describedby="questionNumber"></h3>
+    <div class="options-container"></div>
+    <div class="explanation" hidden>
+      <h4 tabindex="-1" aria-describedby="explanationText"></h4>
+      <p id="explanationText"></p>
+    </div>
+    <div class="quiz-navigation" id="quizNavigation">
+      <button class="back-btn" id="backBtn">Atrás</button>
+      <button class="next-btn" id="nextBtn" disabled>Siguiente</button>
+    </div>
   </div>
-  
-  <div class="quiz-navigation" id="quizNavigation">
-    <button class="back-btn" id="backBtn" style="display: none;">⬅️ Atrás</button>
-    <button class="next-btn" id="nextBtn" style="display: none;">Siguiente ➡️</button>
-  </div>
-  
-  <div class="quiz-results" id="quizResults" style="display: none;">
+  <div class="quiz-results" id="quizResults" hidden>
     <div class="results-content">
-      <h3 id="resultsTitle"></h3>
+      <h3 id="resultsTitle" tabindex="-1" aria-describedby="resultsMessage"></h3>
       <p id="resultsMessage"></p>
-      <button class="retry-btn" id="retryBtn">🔄 Intentar de nuevo</button>
+      <button class="retry-btn" id="retryBtn">Intentar de nuevo</button>
     </div>
   </div>
 </section>
 
 <script define:vars={{ questions }}>
-  // Seleccionar 5 preguntas aleatorias del total disponible
-  function getRandomQuestions(allQuestions, count = 5) {
-    const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, count);
-  }
-  
-  // Obtener las preguntas aleatorias
-  let selectedQuestions = getRandomQuestions(questions, 5);
-  
-  let currentQuestion = 0;
-  let score = 0;
-  let userAnswers = [];
+  const quiz = document.querySelector('.quiz-section');
+  const container = quiz.querySelector('#quizContainer');
+  const results = quiz.querySelector('#quizResults');
+  const options = quiz.querySelector('.options-container');
+  const heading = quiz.querySelector('.question-text');
+  const explanation = quiz.querySelector('.explanation');
+  const back = quiz.querySelector('#backBtn');
+  const next = quiz.querySelector('#nextBtn');
+  let sample, answers, current;
 
-  // Initialize Quiz
-  function initQuiz() {
-    currentQuestion = 0;
-    score = 0;
-    userAnswers = [];
-    showQuestion();
-  }
-
-  function showQuestion() {
-    const container = document.getElementById('quizContainer');
-    const backBtn = document.getElementById('backBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const question = selectedQuestions[currentQuestion];
-    
-    container.innerHTML = `
-      <div class="quiz-question animate-in">
-        <div class="question-header">
-          <span class="question-number">Pregunta ${currentQuestion + 1} de ${selectedQuestions.length}</span>
-          <div class="progress-bar">
-            <div class="progress-fill" style="width: ${((currentQuestion + 1) / selectedQuestions.length) * 100}%"></div>
-          </div>
-        </div>
-        <h3 class="question-text">${question.question}</h3>
-        <div class="options-container">
-          ${question.options.map((option, index) => `
-            <button class="option-btn" data-option="${index}">
-              <span class="option-letter">${String.fromCharCode(65 + index)}</span>
-              <span class="option-text">${option}</span>
-            </button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    // Show/hide navigation buttons
-    if (backBtn) backBtn.style.display = currentQuestion > 0 ? 'block' : 'none';
-    if (nextBtn) nextBtn.style.display = 'block';
-
-    // Update next button text and state
-    if (nextBtn) {
-      nextBtn.textContent = currentQuestion === selectedQuestions.length - 1 ? '🏁 Ver Resultados' : 'Siguiente ➡️';
-      
-      // Check if current question has been answered
-      const hasAnswered = userAnswers[currentQuestion] !== undefined;
-      nextBtn.disabled = !hasAnswered;
-      nextBtn.classList.toggle('disabled', !hasAnswered);
+  function start() {
+    const pool = [...questions];
+    sample = [];
+    answers = [];
+    current = 0;
+    while (pool.length && sample.length < 5) {
+      sample.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
-
-    // Add event listeners to options
-    const optionButtons = container.querySelectorAll('.option-btn');
-    optionButtons.forEach((button, index) => {
-      button.addEventListener('click', () => selectAnswer(index));
-    });
-
-    // If returning to a previously answered question, show the previous answer
-    if (userAnswers[currentQuestion] !== undefined) {
-      const selectedIndex = userAnswers[currentQuestion];
-      optionButtons.forEach((option, index) => {
-        option.disabled = true;
-        if (index === question.correct) {
-          option.classList.add('correct');
-        } else if (index === selectedIndex && selectedIndex !== question.correct) {
-          option.classList.add('incorrect');
-        }
-      });
-
-      // Show explanation for previously answered question
-      const explanationDiv = document.createElement('div');
-      explanationDiv.className = 'explanation animate-in';
-      explanationDiv.innerHTML = `
-        <div class="explanation-content">
-          <h4>${selectedIndex === question.correct ? '✅ ¡Correcto!' : '❌ Incorrecto'}</h4>
-          <p>${question.explanation}</p>
-        </div>
-      `;
-      container.appendChild(explanationDiv);
-    }
+    results.hidden = true;
+    quiz.hidden = container.hidden = false;
+    render();
   }
 
-  function selectAnswer(selectedIndex) {
-    userAnswers[currentQuestion] = selectedIndex;
-    const question = selectedQuestions[currentQuestion];
-    const options = document.querySelectorAll('.option-btn');
-    const nextBtn = document.getElementById('nextBtn');
-    
-    // Disable all options
-    options.forEach((option, index) => {
-      option.disabled = true;
-      if (index === question.correct) {
-        option.classList.add('correct');
-      } else if (index === selectedIndex && selectedIndex !== question.correct) {
-        option.classList.add('incorrect');
+  function render() {
+    const question = sample[current];
+    const choice = answers[current];
+    const answered = choice !== undefined;
+    quiz.querySelector('#questionNumber').textContent = `Pregunta ${current + 1} de ${sample.length}`;
+    quiz.querySelector('.progress-fill').style.width = `${100 * (current + 1) / sample.length}%`;
+    heading.textContent = question.question;
+    options.replaceChildren();
+    question.options.forEach((text, i) => {
+      const button = document.createElement('button');
+      button.className = 'option-btn';
+      const letter = document.createElement('span');
+      letter.className = 'option-letter';
+      letter.textContent = String.fromCharCode(65 + i);
+      button.append(letter, text);
+      button.disabled = answered;
+      if (answered) {
+        if (i === question.correct) button.classList.add('correct');
+        else if (i === choice) button.classList.add('incorrect');
+        if (i === choice) button.append(' (tu respuesta)');
       }
+      button.addEventListener('click', () => {
+        answers[current] = i;
+        render();
+        explanation.querySelector('h4').focus();
+      });
+      options.append(button);
     });
-
-    // Show explanation
-    const container = document.getElementById('quizContainer');
-    const explanationDiv = document.createElement('div');
-    explanationDiv.className = 'explanation animate-in';
-    explanationDiv.innerHTML = `
-      <div class="explanation-content">
-        <h4>${selectedIndex === question.correct ? '✅ ¡Correcto!' : '❌ Incorrecto'}</h4>
-        <p>${question.explanation}</p>
-      </div>
-    `;
-    container.appendChild(explanationDiv);
-
-    // Enable next button since question has been answered
-    if (nextBtn) {
-      nextBtn.disabled = false;
-      nextBtn.classList.remove('disabled');
+    explanation.hidden = !answered;
+    if (answered) {
+      explanation.querySelector('h4').textContent = choice === question.correct
+        ? '¡Correcto!' : `Respuesta correcta: ${String.fromCharCode(65 + question.correct)}`;
+      explanation.querySelector('p').textContent = question.explanation;
     }
-
-    if (selectedIndex === question.correct) {
-      score++;
-    }
+    back.hidden = current === 0;
+    next.disabled = !answered;
+    next.textContent = current === sample.length - 1 ? 'Ver resultados' : 'Siguiente';
   }
 
-  function nextQuestion() {
-    currentQuestion++;
-    if (currentQuestion < selectedQuestions.length) {
-      showQuestion();
-    } else {
-      showResults();
-    }
-  }
-
-  function previousQuestion() {
-    if (currentQuestion > 0) {
-      currentQuestion--;
-      showQuestion();
-    }
-  }
-
-  function showResults() {
-    const container = document.getElementById('quizContainer');
-    const resultsDiv = document.getElementById('quizResults');
-    const navigationDiv = document.getElementById('quizNavigation');
-    const percentage = Math.round((score / selectedQuestions.length) * 100);
-    
-    let title, message;
-    if (percentage >= 80) {
-      title = "🏆 ¡Excelente!";
-      message = `Has dominado el tema con ${score}/${selectedQuestions.length} respuestas correctas (${percentage}%).`;
-    } else if (percentage >= 60) {
-      title = "👍 Bien hecho";
-      message = `Buen trabajo, has obtenido ${score}/${selectedQuestions.length} respuestas correctas (${percentage}%). ¡Sigue practicando!`;
-    } else {
-      title = "📚 Sigue estudiando";
-      message = `Has obtenido ${score}/${selectedQuestions.length} respuestas correctas (${percentage}%). Te recomendamos revisar el material nuevamente.`;
-    }
-    
-    const resultsTitle = document.getElementById('resultsTitle');
-    const resultsMessage = document.getElementById('resultsMessage');
-    if (resultsTitle) resultsTitle.textContent = title;
-    if (resultsMessage) resultsMessage.textContent = message;
-    if (container) container.style.display = 'none';
-    if (navigationDiv) navigationDiv.style.display = 'none';
-    if (resultsDiv) resultsDiv.style.display = 'block';
-  }
-
-  function restartQuiz() {
-    const quizContainer = document.getElementById('quizContainer');
-    const quizResults = document.getElementById('quizResults');
-    const navigationDiv = document.getElementById('quizNavigation');
-
-    if (quizContainer) quizContainer.style.display = 'block';
-    if (quizResults) quizResults.style.display = 'none';
-    if (navigationDiv) navigationDiv.style.display = 'block';
-
-    selectedQuestions = getRandomQuestions(questions, 5);
-    initQuiz();
-  }
-
-  // Initialize quiz when page loads
-  document.addEventListener('DOMContentLoaded', initQuiz);
-
-  // Add event listeners for navigation buttons
-  document.addEventListener('DOMContentLoaded', () => {
-    const backBtn = document.getElementById('backBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const retryBtn = document.getElementById('retryBtn');
-    
-    if (backBtn) {
-      backBtn.addEventListener('click', previousQuestion);
-    }
-    
-    if (nextBtn) {
-      nextBtn.addEventListener('click', nextQuestion);
-    }
-    
-    if (retryBtn) {
-      retryBtn.addEventListener('click', restartQuiz);
-    }
+  back.addEventListener('click', () => {
+    current--;
+    render();
+    heading.focus();
   });
+  next.addEventListener('click', () => {
+    if (current + 1 < sample.length) {
+      current++;
+      render();
+      heading.focus();
+      return;
+    }
+    const score = sample.filter((question, i) => answers[i] === question.correct).length;
+    const percentage = Math.round(100 * score / sample.length);
+    container.hidden = true;
+    results.hidden = false;
+    const title = results.querySelector('#resultsTitle');
+    title.textContent = percentage >= 80 ? '¡Excelente!' : percentage >= 60 ? 'Bien hecho' : 'Sigue practicando';
+    results.querySelector('#resultsMessage').textContent =
+      `${score} de ${sample.length} respuestas correctas (${percentage} %).`;
+    title.focus();
+  });
+  quiz.querySelector('#retryBtn').addEventListener('click', () => {
+    start();
+    heading.focus();
+  });
+  if (questions.length) start();
 </script>

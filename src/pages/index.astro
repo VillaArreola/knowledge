@@ -1,833 +1,114 @@
 ---
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
-import '../styles/global.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import HubCategorias from '../components/hub-categorias.astro';
 import HubCertificaciones from '../components/hub-certificaciones.astro';
-import searchData from '../../public/search-index.json';
+import { pages } from '../../public/search-index.json';
+import { categories } from '../data/site-config.json';
 
-const recentPages = searchData.pages.slice(-8).reverse();
+const accents = new Map(categories.map(category => [category.slug, category.color.badge]));
+const counts = new Map<string, number>();
+for (const page of pages) {
+  for (const tag of page.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 20);
 ---
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Mi Base de Conocimiento</title>
-    <meta name="description" content="Dashboard personal de estudios y conocimiento técnico">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Knowledge Base">
-  <meta property="og:url" content="https://kb.villaarreola.com/">
-  <meta property="og:title" content="Dashboard | Knowledge Base">
-  <meta property="og:description" content="Base de conocimiento técnico personal sobre redes, sistemas, ciberseguridad, cloud y programación.">
-  <meta property="og:image" content="https://kb.villaarreola.com/android-chrome-512x512.png">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
-  <meta property="og:locale" content="es_ES">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Dashboard | Knowledge Base">
-  <meta name="twitter:description" content="Base de conocimiento técnico personal sobre redes, sistemas, ciberseguridad, cloud y programación.">
-  <meta name="twitter:image" content="https://kb.villaarreola.com/android-chrome-512x512.png">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <!-- Apply theme before paint -->
-  <script is:inline>
-    (function () {
-      var t = localStorage.getItem('theme') || 'dark';
-      document.documentElement.classList.toggle('dark', t === 'dark');
-    })();
-  </script>
-</head>
-<body>
-    <Navbar />
-
-    <div class="page-wrapper">
-        <main class="main-content">
-
-            <!-- ── Filter bar ── -->
-            <!-- Mobile trigger -->
-            <div class="mobile-filter-trigger">
-              <button id="filterToggle" class="filter-toggle-btn" aria-expanded="false" aria-controls="filterPanel">
-                <span id="filterSummary" class="filter-summary-text">📚 Categorías</span>
-                <svg class="chevron-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-            </div>
-
-            <!-- Filter panel (always visible on desktop, toggleable on mobile) -->
-            <div id="filterPanel" class="filter-panel" aria-hidden="true">
-              <div class="view-toggle">
-                <button class="toggle-btn active" data-tab="categories">📚 Categorías</button>
-                <button class="toggle-btn" data-tab="certifications">🎓 Paths</button>
-              </div>
-              <div class="filter-sep"></div>
-              <div id="tagChips" class="tag-chips-row">
-                <span class="tags-loading">cargando…</span>
-              </div>
-            </div>
-
-            <!-- ── Main tab content (cards) ── -->
-            <div id="tabContent" class="tab-content">
-              <div id="categories-tab" class="tab-panel active">
-                <HubCategorias />
-              </div>
-              <div id="certifications-tab" class="tab-panel">
-                <HubCertificaciones />
-              </div>
-            </div>
-
-            <!-- ── Filtered results (shown when tag active) ── -->
-            <div id="filteredResults" class="filtered-results" style="display:none">
-              <div class="filter-header">
-                <span id="filterLabel" class="filter-label-text"></span>
-                <button id="clearFilter" class="clear-filter-btn">✕ Quitar filtro</button>
-              </div>
-              <div id="filteredGrid" class="filtered-grid"></div>
-            </div>
-
-            <!-- ── Recent Pages ── -->
-            <section class="recent-section" id="recentSection">
-                <h2 class="recent-title">Añadido recientemente</h2>
-                <div class="recent-grid">
-                    {recentPages.map(page => (
-                        <a href={page.url} class="recent-card">
-                            <span class="r-icon">{page.icon}</span>
-                            <div class="r-body">
-                                <span class="r-name">{page.title}</span>
-                                <span class="r-desc">{page.description}</span>
-                            </div>
-                            <span class="r-badge">{page.category}</span>
-                        </a>
-                    ))}
-                </div>
-            </section>
-        </main>
+<SiteLayout title="Índice de estudio">
+  <h1>Índice de estudio</h1>
+  <div class="library">
+    <div>
+      <div class="switch" role="group" aria-label="Explorar por">
+        <button aria-pressed="true" aria-controls="categories">Categorías</button>
+        <button aria-pressed="false" aria-controls="paths">Rutas de estudio</button>
+      </div>
+      <div id="categories"><HubCategorias /></div>
+      <div id="paths" hidden><HubCertificaciones /></div>
     </div>
-
-    <Footer />
+    <section aria-labelledby="selection">
+      <div class="topics-heading">
+        <h2 id="selection">Selección de temas</h2>
+        <label>
+          <span class="sr-only">Filtrar temas por etiqueta</span>
+          <select id="filter" aria-controls="topics">
+            <option value="">Etiquetas</option>
+            {tags.map(([tag, count]) => <option value={tag}>{tag} ({count})</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="feedback" role="status">
+        <span></span>
+        <button id="reset" hidden>Quitar filtro</button>
+      </div>
+      <ul id="topics">
+        {pages.slice().reverse().map((topic, i) => (
+          <li data-tags={JSON.stringify(topic.tags ?? [])} hidden={i >= 8}>
+            <a href={topic.url}>
+              <strong>{topic.title}</strong>
+              <span data-accent={accents.get(topic.url.split('/')[1])}>{topic.category}</span>
+              {topic.description?.toLowerCase() !== topic.title.toLowerCase() && <p>{topic.description}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</SiteLayout>
 
 <script>
-let searchIndex: Array<{
-  url: string; title: string; icon: string; description: string; category: string;
-  tags?: string[];
-  certifications?: Array<{ code: string }>;
-}> = [];
-let activeTag: string | null = null;
-let activeView = 'categories';
-
-// ── Load index & render tag chips ─────────────────────────────────────────
-async function init() {
-  try {
-    const res = await fetch('/search-index.json');
-    const data = await res.json();
-    searchIndex = data.pages;
-
-    const freq: Record<string, number> = {};
-    searchIndex.forEach(p => p.tags?.forEach((t: string) => { freq[t] = (freq[t] || 0) + 1; }));
-    const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([t]) => t);
-
-    const palette = [
-      { color: '#93c5fd', bg: 'rgba(59,130,246,0.12)',  border: 'rgba(59,130,246,0.30)',  activeColor: '#bfdbfe', activeBg: 'rgba(59,130,246,0.25)',  activeBorder: 'rgba(59,130,246,0.55)'  },
-      { color: '#c4b5fd', bg: 'rgba(139,92,246,0.12)', border: 'rgba(139,92,246,0.30)', activeColor: '#ddd6fe', activeBg: 'rgba(139,92,246,0.25)', activeBorder: 'rgba(139,92,246,0.55)' },
-      { color: '#6ee7b7', bg: 'rgba(16,185,129,0.12)',  border: 'rgba(16,185,129,0.30)',  activeColor: '#a7f3d0', activeBg: 'rgba(16,185,129,0.25)',  activeBorder: 'rgba(16,185,129,0.55)'  },
-      { color: '#fcd34d', bg: 'rgba(245,158,11,0.12)',  border: 'rgba(245,158,11,0.30)',  activeColor: '#fde68a', activeBg: 'rgba(245,158,11,0.25)',  activeBorder: 'rgba(245,158,11,0.55)'  },
-      { color: '#f9a8d4', bg: 'rgba(236,72,153,0.12)',  border: 'rgba(236,72,153,0.30)',  activeColor: '#fbcfe8', activeBg: 'rgba(236,72,153,0.25)',  activeBorder: 'rgba(236,72,153,0.55)'  },
-      { color: '#67e8f9', bg: 'rgba(6,182,212,0.12)',   border: 'rgba(6,182,212,0.30)',   activeColor: '#a5f3fc', activeBg: 'rgba(6,182,212,0.25)',   activeBorder: 'rgba(6,182,212,0.55)'   },
-      { color: '#fdba74', bg: 'rgba(251,146,60,0.12)',  border: 'rgba(251,146,60,0.30)',  activeColor: '#fed7aa', activeBg: 'rgba(251,146,60,0.25)',  activeBorder: 'rgba(251,146,60,0.55)'  },
-    ];
-
-    const container = document.getElementById('tagChips')!;
-    container.innerHTML = '';
-    top.forEach((tag, i) => {
-      const p = palette[i % palette.length];
-      const btn = document.createElement('button');
-      btn.className = 'tag-chip';
-      const tagIcon = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:3px;opacity:0.75"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`;
-      btn.innerHTML = `${tagIcon}${tag}`;
-      btn.dataset.tag = tag;
-      btn.style.setProperty('--tc', p.color);
-      btn.style.setProperty('--tb', p.bg);
-      btn.style.setProperty('--tbd', p.border);
-      btn.style.setProperty('--tca', p.activeColor);
-      btn.style.setProperty('--tba', p.activeBg);
-      btn.style.setProperty('--tbda', p.activeBorder);
-      btn.addEventListener('click', () => toggleTag(tag, btn));
-      container.appendChild(btn);
-    });
-  } catch (_) {
-    const container = document.getElementById('tagChips');
-    if (container) container.innerHTML = '';
-  }
-}
-
-// ── Mobile filter panel toggle ─────────────────────────────────────────────
-function updateFilterSummary() {
-  const summaryEl = document.getElementById('filterSummary');
-  if (!summaryEl) return;
-  const tabLabel = activeView === 'certifications' ? '🎓 Paths' : '📚 Categorías';
-  summaryEl.textContent = activeTag ? `${tabLabel} · #${activeTag}` : tabLabel;
-}
-
-function openFilterPanel() {
-  const panel = document.getElementById('filterPanel')!;
-  const btn = document.getElementById('filterToggle')!;
-  panel.classList.add('open');
-  btn.setAttribute('aria-expanded', 'true');
-  panel.setAttribute('aria-hidden', 'false');
-}
-
-function closeFilterPanel() {
-  const panel = document.getElementById('filterPanel')!;
-  const btn = document.getElementById('filterToggle')!;
-  panel.classList.remove('open');
-  btn.setAttribute('aria-expanded', 'false');
-  panel.setAttribute('aria-hidden', 'true');
-}
-
-// ── Tag filter ────────────────────────────────────────────────────────────
-function toggleTag(tag: string, btn: HTMLButtonElement) {
-  if (activeTag === tag) {
-    clearFilter();
-    return;
-  }
-  activeTag = tag;
-
-  document.querySelectorAll('.tag-chip').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-
-  const results = searchIndex.filter(p => p.tags?.includes(tag));
-  showFiltered(results, `#${tag}`);
-  updateFilterSummary();
-  closeFilterPanel();
-}
-
-function showFiltered(pages: typeof searchIndex, label: string) {
-  const tabContent = document.getElementById('tabContent')!;
-  const filteredResults = document.getElementById('filteredResults')!;
-  const grid = document.getElementById('filteredGrid')!;
-  const labelEl = document.getElementById('filterLabel')!;
-
-  tabContent.style.display = 'none';
-
-  labelEl.textContent = `${pages.length} página${pages.length !== 1 ? 's' : ''} con ${label}`;
-  grid.innerHTML = '';
-
-  const catColors: Record<string, { color: string; glow: string }> = {
-    ciberseguridad: { color: '#f87171', glow: 'rgba(248,113,113,0.15)' },
-    redes:          { color: '#60a5fa', glow: 'rgba(96,165,250,0.15)'  },
-    sistemas:       { color: '#a78bfa', glow: 'rgba(167,139,250,0.15)' },
-    programacion:   { color: '#34d399', glow: 'rgba(52,211,153,0.15)'  },
-    cloud:          { color: '#38bdf8', glow: 'rgba(56,189,248,0.15)'  },
-  };
-
-  if (pages.length === 0) {
-    grid.innerHTML = '<p class="no-results-msg">No hay páginas con este tag.</p>';
-  } else {
-    pages.forEach(page => {
-      const acc = catColors[page.category] ?? { color: '#93c5fd', glow: 'rgba(59,130,246,0.15)' };
-      const a = document.createElement('a');
-      a.href = page.url;
-      a.className = 'recent-card';
-      a.style.borderLeftColor = acc.color;
-      a.style.setProperty('--card-glow', acc.glow);
-      a.innerHTML = `
-        <span class="r-icon">${page.icon}</span>
-        <div class="r-body">
-          <span class="r-name">${page.title}</span>
-          <span class="r-desc">${page.description || ''}</span>
-        </div>
-        <span class="r-badge" style="color:${acc.color};border-color:color-mix(in srgb,${acc.color} 30%,transparent);background:color-mix(in srgb,${acc.color} 10%,transparent)">${page.category}</span>
-      `;
-      grid.appendChild(a);
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.switch button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const item of buttons) {
+        const active = item === button;
+        item.setAttribute('aria-pressed', String(active));
+        document.getElementById(item.getAttribute('aria-controls')!)!.hidden = !active;
+      }
     });
   }
 
-  filteredResults.style.display = 'block';
-}
-
-function clearFilter() {
-  activeTag = null;
-  document.querySelectorAll('.tag-chip').forEach(b => b.classList.remove('active'));
-  document.getElementById('filteredResults')!.style.display = 'none';
-  document.getElementById('tabContent')!.style.display = '';
-  updateFilterSummary();
-}
-
-// ── Tab switching ─────────────────────────────────────────────────────────
-function switchTab(name: string) {
-  activeView = name;
-  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelector<HTMLElement>(`[data-tab="${name}"]`)!.classList.add('active');
-  document.getElementById(`${name}-tab`)!.classList.add('active');
-  updateFilterSummary();
-  closeFilterPanel();
-}
-
-// ── Boot ──────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  init();
-
-  document.querySelectorAll('.toggle-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')!));
+  const filter = document.querySelector<HTMLSelectElement>('#filter')!;
+  const reset = document.getElementById('reset')!;
+  const feedback = document.querySelector('.feedback span')!;
+  const topics = document.querySelectorAll<HTMLElement>('#topics li');
+  function updateTopics() {
+    let count = 0;
+    topics.forEach((topic, i) => {
+      topic.hidden = filter.value ? !JSON.parse(topic.dataset.tags!).includes(filter.value) : i >= 8;
+      if (!topic.hidden) count++;
+    });
+    reset.hidden = !filter.value;
+    feedback.textContent = filter.value ? `${count} tema${count === 1 ? '' : 's'} con «${filter.value}»` : '';
+  }
+  filter.addEventListener('change', updateTopics);
+  reset.addEventListener('click', () => {
+    filter.value = '';
+    updateTopics();
+    filter.focus();
   });
-
-  document.getElementById('clearFilter')!.addEventListener('click', clearFilter);
-
-  // Mobile filter panel toggle
-  document.getElementById('filterToggle')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const panel = document.getElementById('filterPanel')!;
-    if (panel.classList.contains('open')) {
-      closeFilterPanel();
-    } else {
-      openFilterPanel();
-    }
-  });
-
-  // Close panel when clicking outside
-  document.addEventListener('click', (e) => {
-    const panel = document.getElementById('filterPanel');
-    const trigger = document.getElementById('filterToggle');
-    if (panel?.classList.contains('open') &&
-        !panel.contains(e.target as Node) &&
-        !trigger?.contains(e.target as Node)) {
-      closeFilterPanel();
-    }
-  });
-});
+  window.addEventListener('pageshow', updateTopics);
 </script>
 
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-        background:
-            repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px),
-            linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        min-height: 100vh;
-        font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
-        -webkit-font-smoothing: antialiased;
-    }
-
-    .page-wrapper { min-height: calc(100vh - 64px); }
-
-    .main-content {
-        padding: 16px 12px 32px;
-        max-width: 960px;
-        margin: 0 auto;
-    }
-
-    @media (min-width: 480px) {
-        .main-content { padding: 20px 20px 40px; }
-    }
-
-    @media (min-width: 768px) {
-        .main-content { padding: 28px 32px 48px; }
-    }
-
-    /* ── Mobile filter trigger (hidden on desktop) ── */
-    .mobile-filter-trigger {
-        display: none;
-        margin-bottom: 10px;
-    }
-
-    .filter-toggle-btn {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        padding: 10px 14px;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.10);
-        border-radius: 10px;
-        color: #e2e8f0;
-        font-size: 0.85rem;
-        font-weight: 600;
-        font-family: 'Outfit', system-ui, sans-serif;
-        cursor: pointer;
-        transition: background 0.15s, border-color 0.15s;
-        gap: 8px;
-    }
-
-    .filter-toggle-btn:hover {
-        background: rgba(255,255,255,0.07);
-        border-color: rgba(255,255,255,0.18);
-    }
-
-    .filter-toggle-btn[aria-expanded="true"] {
-        border-color: rgba(99,102,241,0.5);
-        background: rgba(99,102,241,0.08);
-    }
-
-    .filter-summary-text {
-        flex: 1;
-        text-align: left;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .chevron-icon {
-        flex-shrink: 0;
-        color: rgba(148,163,184,0.6);
-        transition: transform 0.2s ease;
-    }
-
-    .filter-toggle-btn[aria-expanded="true"] .chevron-icon {
-        transform: rotate(180deg);
-    }
-
-    /* ── Filter panel ── */
-    .filter-panel {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 20px;
-    }
-
-    /* ── View toggle ── */
-    .view-toggle {
-        display: flex;
-        gap: 4px;
-        flex-shrink: 0;
-    }
-
-    .toggle-btn {
-        padding: 5px 13px;
-        border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.10);
-        background: transparent;
-        color: rgba(148,163,184,0.7);
-        font-size: 0.78rem;
-        font-weight: 600;
-        font-family: 'Outfit', system-ui, sans-serif;
-        cursor: pointer;
-        transition: all 0.15s;
-        white-space: nowrap;
-        min-height: 32px;
-    }
-
-    .toggle-btn:hover {
-        background: rgba(255,255,255,0.06);
-        color: #e2e8f0;
-    }
-
-    .toggle-btn.active {
-        background: rgba(255,255,255,0.10);
-        border-color: rgba(255,255,255,0.22);
-        color: #f1f5f9;
-    }
-
-    .filter-sep {
-        width: 1px;
-        height: 18px;
-        background: rgba(255,255,255,0.10);
-        flex-shrink: 0;
-    }
-
-    .tag-chips-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        flex: 1;
-    }
-
-    .tags-loading {
-        font-size: 0.75rem;
-        color: rgba(148,163,184,0.3);
-    }
-
-    /* ── Mobile styles (≤ 640px) ── */
-    @media (max-width: 640px) {
-        .mobile-filter-trigger {
-            display: block;
-        }
-
-        .filter-panel {
-            display: none;
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-            padding: 14px;
-            background: rgba(15,23,42,0.95);
-            border: 1px solid rgba(99,102,241,0.25);
-            border-radius: 10px;
-            margin-bottom: 16px;
-            animation: slideDown 0.18s ease-out;
-        }
-
-        .filter-panel.open {
-            display: flex;
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-6px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .view-toggle {
-            width: 100%;
-        }
-
-        .toggle-btn {
-            flex: 1;
-            justify-content: center;
-            text-align: center;
-            padding: 9px 10px;
-        }
-
-        .filter-sep {
-            width: 100%;
-            height: 1px;
-        }
-
-        .tag-chips-row {
-            gap: 6px;
-        }
-    }
-
-    :global(.tag-chip) {
-        padding: 4px 10px;
-        border-radius: 20px;
-        border: 1px solid var(--tbd, rgba(255,255,255,0.08));
-        background: var(--tb, transparent);
-        color: var(--tc, rgba(148,163,184,0.65));
-        font-size: 0.72rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.15s;
-        opacity: 0.75;
-    }
-
-    :global(.tag-chip:hover) {
-        opacity: 1;
-        filter: brightness(1.15);
-    }
-
-    :global(.tag-chip.active) {
-        background: var(--tba, rgba(59,130,246,0.22));
-        color: var(--tca, #bfdbfe);
-        border-color: var(--tbda, rgba(59,130,246,0.55));
-        opacity: 1;
-        font-size: 0.82rem;
-        font-weight: 700;
-        padding: 5px 13px;
-        box-shadow: 0 0 10px color-mix(in srgb, var(--tbd, rgba(59,130,246,0.55)) 50%, transparent);
-    }
-
-    /* ── Tab panels ── */
-    .tab-content { margin-bottom: 40px; }
-    .tab-panel { display: none; }
-    .tab-panel.active {
-        display: block;
-        animation: fadeUp 0.25s ease-out;
-    }
-    @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── Filtered results ── */
-    .filtered-results { margin-bottom: 40px; }
-
-    .filter-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 12px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .filter-label-text {
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: rgba(148,163,184,0.5);
-    }
-
-    .clear-filter-btn {
-        background: transparent;
-        border: 1px solid rgba(255,255,255,0.10);
-        color: rgba(148,163,184,0.6);
-        font-size: 0.72rem;
-        padding: 3px 10px;
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 0.15s;
-    }
-    .clear-filter-btn:hover {
-        background: rgba(255,255,255,0.06);
-        color: #f1f5f9;
-    }
-
-    .filtered-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 8px;
-    }
-
-    .no-results-msg {
-        color: rgba(148,163,184,0.5);
-        font-size: 0.85rem;
-    }
-
-    /* ── Recent section ── */
-    .recent-section {
-        margin-top: 8px;
-        padding-top: 28px;
-        border-top: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .recent-title {
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: rgba(148, 163, 184, 0.5);
-        margin-bottom: 12px;
-    }
-
-    .recent-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 8px;
-    }
-
-    .recent-card {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 14px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.07);
-        border-left: 3px solid rgba(255,255,255,0.07);
-        border-radius: 8px;
-        text-decoration: none;
-        transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
-    }
-
-    .recent-card:hover {
-        background: rgba(255,255,255,0.055);
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px var(--card-glow, rgba(0,0,0,0.2));
-    }
-
-    .r-icon { font-size: 1.2rem; flex-shrink: 0; }
-
-    .r-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-
-    .r-name {
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #e2e8f0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .r-desc {
-        font-size: 0.72rem;
-        color: rgba(148, 163, 184, 0.7);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .r-badge {
-        font-size: 0.65rem;
-        font-weight: 600;
-        color: rgba(100, 116, 139, 0.8);
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.07);
-        padding: 2px 6px;
-        border-radius: 4px;
-        flex-shrink: 0;
-        align-self: flex-start;
-    }
-
-    /* ── Cards en mobile: grid de 2 col, texto visible ── */
-    @media (max-width: 640px) {
-        .recent-card {
-            display: grid;
-            grid-template-columns: 1.4rem 1fr;
-            grid-template-rows: auto auto;
-            gap: 0 10px;
-            align-items: start;
-            padding: 12px;
-            min-height: 52px;
-        }
-
-        .r-icon {
-            grid-column: 1;
-            grid-row: 1 / 3;
-            align-self: start;
-            padding-top: 2px;
-            font-size: 1.1rem;
-        }
-
-        .r-body {
-            grid-column: 2;
-            grid-row: 1;
-            gap: 2px;
-        }
-
-        .r-badge {
-            grid-column: 2;
-            grid-row: 2;
-            align-self: start;
-            margin-top: 5px;
-            font-size: 0.62rem;
-        }
-
-        .r-name {
-            white-space: normal;
-            overflow: visible;
-            text-overflow: unset;
-            font-size: 0.875rem;
-            line-height: 1.35;
-        }
-
-        .r-desc {
-            white-space: normal;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            font-size: 0.73rem;
-            line-height: 1.4;
-        }
-    }
-
-      /* Dynamic cards in #filteredGrid are created by JS and need global selectors */
-      :global(#filteredGrid .recent-card) {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 14px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.07);
-        border-left: 3px solid rgba(255,255,255,0.07);
-        border-radius: 8px;
-        text-decoration: none;
-        transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
-      }
-
-      :global(#filteredGrid .recent-card:hover) {
-        background: rgba(255,255,255,0.055);
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px var(--card-glow, rgba(0,0,0,0.2));
-      }
-
-      :global(#filteredGrid .r-icon) {
-        font-size: 1.2rem;
-        flex-shrink: 0;
-      }
-
-      :global(#filteredGrid .r-body) {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-width: 0;
-      }
-
-      :global(#filteredGrid .r-name) {
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #e2e8f0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      :global(#filteredGrid .r-desc) {
-        font-size: 0.72rem;
-        color: rgba(148, 163, 184, 0.7);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      :global(#filteredGrid .r-badge) {
-        font-size: 0.65rem;
-        font-weight: 600;
-        color: rgba(100, 116, 139, 0.8);
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.07);
-        padding: 2px 6px;
-        border-radius: 4px;
-        flex-shrink: 0;
-        align-self: flex-start;
-      }
-
-    @media (max-width: 640px) {
-        .recent-grid, .filtered-grid { grid-template-columns: 1fr; }
-    }
-
-    /* ── Filtered grid cards en mobile (JS-generated, requieren :global) ── */
-    @media (max-width: 640px) {
-        :global(#filteredGrid .recent-card) {
-            display: grid;
-            grid-template-columns: 1.4rem 1fr;
-            grid-template-rows: auto auto;
-            gap: 0 10px;
-            align-items: start;
-            padding: 12px;
-            min-height: 52px;
-        }
-
-        :global(#filteredGrid .r-icon) {
-            grid-column: 1;
-            grid-row: 1 / 3;
-            align-self: start;
-            padding-top: 2px;
-            font-size: 1.1rem;
-        }
-
-        :global(#filteredGrid .r-body) {
-            grid-column: 2;
-            grid-row: 1;
-        }
-
-        :global(#filteredGrid .r-badge) {
-            grid-column: 2;
-            grid-row: 2;
-            align-self: start;
-            margin-top: 5px;
-            font-size: 0.62rem;
-        }
-
-        :global(#filteredGrid .r-name) {
-            white-space: normal;
-            overflow: visible;
-            text-overflow: unset;
-            font-size: 0.875rem;
-            line-height: 1.35;
-        }
-
-        :global(#filteredGrid .r-desc) {
-            white-space: normal;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            font-size: 0.73rem;
-            line-height: 1.4;
-        }
-    }
+  .library { display: grid; gap: 2.5rem; }
+  .library > * { min-width: 0; }
+  .topics-heading, .feedback { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; column-gap: .75rem; }
+  .topics-heading { min-height: 3rem; gap: .75rem; margin-bottom: .5rem; }
+  .topics-heading h2 { font-size: 1.25rem; }
+  label { max-width: 100%; }
+  select { font-size: 1rem; width: 9rem; max-width: 100%; padding: .5rem; min-height: 2.75rem; background: var(--kb-panel); border: 1px solid var(--va-control-border); border-radius: .375rem; }
+  .feedback { color: var(--va-muted); font-size: .9375rem; }
+  #reset { color: var(--va-link); text-decoration: underline; min-height: 2.75rem; }
+  .switch { margin-bottom: 1.25rem; }
+  #topics a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .15rem 1rem; border-bottom: 1px solid var(--va-divider); padding-block: 1rem; }
+  #topics a:hover strong { color: var(--va-focus); text-decoration: underline; }
+  strong { font-size: 1.0625rem; font-weight: 600; }
+  #topics span { font-size: .875rem; color: var(--accent); }
+  #topics p { grid-column: 1 / -1; color: var(--va-muted); font-size: .9375rem; }
+  @media (max-width: 47.99rem) {
+    .library { gap: 2rem; }
+    .switch { margin-bottom: 1rem; }
+  }
+  @media (min-width: 48rem) {
+    .library { grid-template-columns: minmax(18rem, 5fr) 7fr; gap: clamp(2rem, 5vw, 4rem); }
+  }
 </style>
-
-</body>
-</html>

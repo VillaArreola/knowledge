@@ -137,27 +137,28 @@
         }
 
         // Hover effects para tech icons
-        const techItems = document.querySelectorAll('.tech-item');
+        const techItems = document.querySelectorAll<HTMLElement>('.tech-item');
         
         techItems.forEach(item => {
             item.addEventListener('mouseenter', function() {
-                this.style.transform = 'scale(1.1) translateY(-5px)';
+                item.style.transform = 'scale(1.1) translateY(-5px)';
             });
             
             item.addEventListener('mouseleave', function() {
-                this.style.transform = 'scale(1) translateY(0)';
+                item.style.transform = 'scale(1) translateY(0)';
             });
         });
 
         // Animación de entrada para stats
-        const statItems = document.querySelectorAll('.stat-item');
+        const statItems = document.querySelectorAll<HTMLElement>('.stat-item');
         
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry, index) => {
-                if (entry.isIntersecting) {
+                const target = entry.target;
+                if (entry.isIntersecting && target instanceof HTMLElement) {
                     setTimeout(() => {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0) scale(1)';
+                        target.style.opacity = '1';
+                        target.style.transform = 'translateY(0) scale(1)';
                     }, index * 100);
                 }
             });

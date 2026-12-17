@@ -167,14 +167,21 @@ const {
 </style>
 
 <script>
+interface SearchPage {
+    title: string;
+    description: string;
+    tags?: string[];
+    url: string;
+    icon?: string;
+}
+
 class CategorySearch {
-    constructor() {
-        this.searchInput = document.getElementById('search-input');
-        this.resultsContainer = document.getElementById('search-results');
-        this.category = this.searchInput.dataset.category;
-        this.searchData = null;
-        this.debounceTimer = null;
-        
+    private category: string;
+    private searchData: { pages: SearchPage[] } = { pages: [] };
+    private debounceTimer?: number;
+
+    constructor(private searchInput: HTMLInputElement, private resultsContainer: HTMLElement) {
+        this.category = searchInput.dataset.category ?? '';
         this.init();
     }
     
@@ -199,12 +206,13 @@ class CategorySearch {
         
         // Aplicar estilos al contenedor
         const container = this.searchInput.parentElement;
+        if (!container) return;
         container.style.position = 'relative';
         container.style.maxWidth = '400px';
         container.style.margin = '0 auto';
         
         // Aplicar estilos al icono
-        const icon = container.querySelector('.search-icon');
+        const icon = container.querySelector<HTMLElement>('.search-icon');
         if (icon) {
             icon.style.position = 'absolute';
             icon.style.left = '0.75rem';
@@ -245,10 +253,10 @@ class CategorySearch {
     }
     
     setupEventListeners() {
-        this.searchInput.addEventListener('input', (e) => {
+        this.searchInput.addEventListener('input', () => {
             clearTimeout(this.debounceTimer);
-            this.debounceTimer = setTimeout(() => {
-                this.performSearch(e.target.value);
+            this.debounceTimer = window.setTimeout(() => {
+                this.performSearch(this.searchInput.value);
             }, 300);
         });
         
@@ -260,13 +268,13 @@ class CategorySearch {
         
         // Cerrar resultados al hacer clic fuera
         document.addEventListener('click', (e) => {
-            if (!this.searchInput.contains(e.target) && !this.resultsContainer.contains(e.target)) {
+            if (e.target instanceof Node && !this.searchInput.contains(e.target) && !this.resultsContainer.contains(e.target)) {
                 this.hideResults();
             }
         });
     }
     
-    performSearch(query) {
+    performSearch(query: string) {
         if (!query.trim()) {
             this.hideResults();
             return;
@@ -296,7 +304,7 @@ class CategorySearch {
         this.showResults();
     }
     
-    displayResults(results, query) {
+    displayResults(results: SearchPage[], query: string) {
         if (results.length === 0) {
             this.resultsContainer.innerHTML = `
                 <div class="no-results">
@@ -422,8 +430,8 @@ class CategorySearch {
 
 // Inicializar cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('search-input')) {
-        new CategorySearch();
-    }
+    const input = document.querySelector<HTMLInputElement>('#search-input');
+    const results = document.getElementById('search-results');
+    if (input && results) new CategorySearch(input, results);
 });
 </script>

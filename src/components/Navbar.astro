@@ -1,640 +1,237 @@
 ---
+import Icon from './Icon.astro';
+
+const sites = [
+  { name: 'Cheatsheets', url: 'https://cheats.villaarreola.com' },
+  { name: 'CTF Writeups', url: 'https://ctf.villaarreola.com' },
+];
 ---
-
-<nav class="modern-navbar">
-  <div class="navbar-border"></div>
-
-  <div class="navbar-inner">
-    <!-- Brand -->
-    <a href="/" class="brand-link">
-      <div class="brand-icon">
-        <img src="/android-chrome-192x192.png" alt="Knowledge Base" class="w-8 h-8 rounded" />
-      </div>
-      <span class="brand-text">Knowledge Base</span>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="masthead">
+  <div class="kb-shell">
+    <a class="brand" href="/" aria-label="Inicio de Knowledge Base">
+      <img src="/android-chrome-192x192.png" alt="" width="36" height="36" />
+      Knowledge Base
     </a>
-
-    <!-- Search -->
-    <div class="search-container">
-      <div class="search-box">
-        <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input type="text" id="searchInput" placeholder="Buscar..." />
-        <kbd class="search-shortcut">Ctrl K</kbd>
+    <details class="more">
+      <summary>Sitios <Icon name="down" /></summary>
+      <nav aria-label="Sitios relacionados">
+        {sites.map(site => <a href={site.url} target="_blank" rel="noopener">{site.name} <Icon name="external" size={14} /></a>)}
+      </nav>
+    </details>
+    <div class="search" role="search">
+      <label class="sr-only" for="searchInput">Buscar temas en Knowledge Base</label>
+      <Icon name="search" size={20} />
+      <input type="search" id="searchInput" autocomplete="off" placeholder="Buscar temas…"
+        role="combobox" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false" />
+      <button type="button" id="clearSearch" aria-label="Limpiar búsqueda" hidden>Limpiar</button>
+      <kbd>Ctrl K</kbd>
+      <div class="suggestions" role="region" aria-label="Sugerencias de búsqueda" tabindex="0" hidden>
+        <p role="status"></p>
+        <div id="searchResults" role="listbox" aria-label="Resultados"></div>
       </div>
     </div>
-
-    <!-- External links + theme toggle -->
-    <div class="nav-links">
-      <a href="https://cheats.villaarreola.com" class="nav-ext-link" target="_blank" rel="noopener">
-        <span>🔎</span>
-        <span class="nav-ext-text">Cheat Sheets</span>
-      </a>
-      <a href="https://ctf.villaarreola.com" class="nav-ext-link" target="_blank" rel="noopener">
-        <span>📝</span>
-        <span class="nav-ext-text">CTF WriteUps</span>
-      </a>
-    </div>
+    <nav class="related" aria-label="Sitios relacionados">
+      {sites.map(site => <a href={site.url} target="_blank" rel="noopener">{site.name} <Icon name="external" size={14} /></a>)}
+    </nav>
   </div>
-</nav>
-
-<style>
-  .modern-navbar {
-    background:
-      radial-gradient(1200px 300px at 50% -120px, rgba(56, 189, 248, 0.2), transparent 60%),
-      linear-gradient(120deg, #0b1220 0%, #111a2e 45%, #1b2740 100%);
-    backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    position: sticky;
-    top: 0;
-    z-index: 80;
-    isolation: isolate;
-  }
-
-  .modern-navbar::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
-    pointer-events: none;
-  }
-
-  .navbar-border {
-    height: 2px;
-    background: linear-gradient(90deg, #22d3ee 0%, #f59e0b 35%, #34d399 70%, #22d3ee 100%);
-    background-size: 180% 100%;
-    animation: shimmer 5s linear infinite;
-    opacity: 0.9;
-  }
-
-  @keyframes shimmer {
-    0%, 100% { background-position: 0% 50%; }
-    50%       { background-position: 100% 50%; }
-  }
-
-  .navbar-inner {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 0.75rem 1rem;
-    min-height: 72px;
-    display: grid;
-    grid-template-columns: minmax(180px, 1fr) minmax(320px, 560px) minmax(220px, 1fr);
-    align-items: center;
-    gap: 0.9rem;
-    position: relative;
-  }
-
-  /* Brand */
-  .brand-link {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    width: fit-content;
-    justify-self: start;
-    padding: 0.42rem 0.62rem;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-    text-decoration: none;
-    flex-shrink: 0;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-  }
-
-  .brand-link:hover {
-    border-color: rgba(125, 211, 252, 0.45);
-    background: linear-gradient(120deg, rgba(56, 189, 248, 0.18), rgba(59, 130, 246, 0.07));
-    transform: translateY(-1px);
-  }
-
-  .brand-icon {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.55rem;
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px solid rgba(125, 211, 252, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 16px rgba(8, 47, 73, 0.35);
-  }
-
-  .brand-text {
-    color: #e2e8f0;
-    font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: 0.01em;
-    background: linear-gradient(45deg, #f8fafc, #93c5fd);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    white-space: nowrap;
-  }
-
-  /* Search */
-  .search-container {
-    justify-self: center;
-    width: 100%;
-    max-width: 560px;
-    min-width: 240px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .search-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-    border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: linear-gradient(120deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.72));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 10px 24px rgba(2, 6, 23, 0.35);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  }
-
-  .search-box:focus-within {
-    border-color: rgba(34, 211, 238, 0.6);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 0 0 3px rgba(34, 211, 238, 0.2),
-      0 14px 30px rgba(8, 47, 73, 0.45);
-    transform: translateY(-1px);
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 13px;
-    width: 16px;
-    height: 16px;
-    color: rgba(148, 163, 184, 0.75);
-    z-index: 2;
-    flex-shrink: 0;
-  }
-
-  .search-box input {
-    width: 100%;
-    padding: 10px 72px 10px 39px;
-    background: transparent;
-    border: none;
-    border-radius: 14px;
-    color: #f1f5f9;
-    font-size: 0.88rem;
-    font-family: 'JetBrains Mono', 'Segoe UI', monospace;
-    min-height: 42px;
-    letter-spacing: 0.01em;
-    transition: color 0.2s ease;
-  }
-
-  .search-box input::placeholder { color: rgba(148, 163, 184, 0.62); }
-
-  .search-box input:focus {
-    outline: none;
-    color: #f8fafc;
-  }
-
-  .search-shortcut {
-    position: absolute;
-    right: 9px;
-    background: rgba(15, 23, 42, 0.8);
-    color: rgba(147, 197, 253, 0.8);
-    border: 1px solid rgba(125, 211, 252, 0.25);
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 600;
-    pointer-events: none;
-  }
-
-  /* External nav links */
-  .nav-links {
-    display: flex;
-    align-items: center;
-    justify-self: end;
-    gap: 0.45rem;
-    flex-shrink: 0;
-  }
-
-  .nav-ext-link {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 0.5rem 0.68rem;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-    text-decoration: none;
-    color: rgba(226, 232, 240, 0.88);
-    font-size: 0.76rem;
-    font-weight: 600;
-    min-height: 40px;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .nav-ext-link span:first-child {
-    font-size: 0.85rem;
-    line-height: 1;
-  }
-
-  .nav-ext-link:hover {
-    background: linear-gradient(120deg, rgba(56, 189, 248, 0.2), rgba(59, 130, 246, 0.08));
-    border-color: rgba(125, 211, 252, 0.45);
-    color: #f1f5f9;
-    transform: translateY(-1px);
-  }
-
-  @media (max-width: 1100px) {
-    .navbar-inner {
-      grid-template-columns: minmax(150px, 1fr) minmax(260px, 1.2fr) minmax(170px, 1fr);
-    }
-
-    .brand-text {
-      font-size: 0.9rem;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .navbar-inner {
-      grid-template-columns: auto 1fr auto;
-      row-gap: 0.55rem;
-      padding-top: 0.62rem;
-      padding-bottom: 0.62rem;
-    }
-
-    .search-container {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: stretch;
-      width: 100%;
-      min-width: 0;
-      max-width: none;
-    }
-
-    .search-box input {
-      min-height: 40px;
-      font-size: 0.85rem;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .navbar-inner {
-      grid-template-columns: auto 1fr auto;
-      padding-left: 0.72rem;
-      padding-right: 0.72rem;
-    }
-
-    .brand-text {
-      display: none;
-    }
-
-    .search-shortcut {
-      display: none;
-    }
-  }
-</style>
+</header>
 
 <script>
-// ── Global search logic (runs on every page) ──────────────────────────────
-let searchIndex: Array<{
-  url: string;
-  title: string;
-  icon: string;
-  description: string;
-  category: string;
-  tags: string[];
-  certifications?: Array<{ code: string; weight: number; domain: string }>;
-}> = [];
+  // Ajustar el espacio de navegación al cambiar de filas, fuente o zoom.
+  const masthead = document.querySelector<HTMLElement>('.masthead')!;
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--kb-navbar-height', masthead.offsetHeight + 'px');
+  }).observe(masthead, { box: 'border-box' });
 
-async function loadSearchIndex() {
-  if (searchIndex.length > 0) return;
-  try {
-    const res = await fetch('/search-index.json');
-    const data = await res.json();
-    searchIndex = data.pages;
-  } catch (e) {
-    console.error('Error cargando índice de búsqueda:', e);
-  }
-}
-
-function highlightSearchTerms(text: string, query: string) {
-  if (!query || query.length < 2) return text;
-  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-  return text.replace(regex, '<mark class="search-highlight">$1</mark>');
-}
-
-function calculateRelevanceScore(page: typeof searchIndex[0], query: string) {
-  const q = query.toLowerCase();
-  let score = 0;
-  if (page.title.toLowerCase() === q) score += 100;
-  else if (page.title.toLowerCase().includes(q)) score += 50;
-  const exactTag = page.tags.some(t => t.toLowerCase() === q);
-  if (exactTag) score += 30;
-  else if (page.tags.some(t => t.toLowerCase().includes(q))) score += 15;
-  if (page.category.toLowerCase().includes(q)) score += 20;
-  if (page.description.toLowerCase().includes(q)) score += 10;
-  return score;
-}
-
-function performSearch(query: string) {
-  if (!query || query.length < 2) {
-    hideSearchResults();
-    return [];
-  }
-  const q = query.toLowerCase();
-  const results = searchIndex.filter(p =>
-    p.title.toLowerCase().includes(q) ||
-    p.description.toLowerCase().includes(q) ||
-    p.tags.some(t => t.toLowerCase().includes(q)) ||
-    p.category.toLowerCase().includes(q)
-  );
-  const ranked = results.map(p => ({
-    ...p,
-    relevanceScore: calculateRelevanceScore(p, q),
-    highlightedTitle: highlightSearchTerms(p.title, query),
-    highlightedDescription: highlightSearchTerms(p.description, query),
-    matchedTags: p.tags.filter(t => t.toLowerCase().includes(q)).map(t => highlightSearchTerms(t, query)),
-  }));
-  ranked.sort((a, b) => b.relevanceScore - a.relevanceScore);
-  return ranked.slice(0, 6);
-}
-
-function showSearchResults(results: ReturnType<typeof performSearch>) {
-  let container = document.getElementById('searchResults');
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'searchResults';
-    container.className = 'search-results-modern';
-    const searchContainer = document.querySelector('.search-container');
-    if (searchContainer) searchContainer.appendChild(container);
-    else return;
-  }
-
-  container.innerHTML = '';
-
-  if (results.length === 0) {
-    container.innerHTML = `
-      <div class="search-result no-results">
-        <div class="no-results-content">
-          <div class="no-results-icon">🔍</div>
-          <div class="no-results-text">
-            <div class="no-results-title">No se encontraron resultados</div>
-            <div class="no-results-description">Intenta con otros términos de búsqueda</div>
-          </div>
-        </div>
-      </div>`;
-    container.style.display = 'block';
-    return;
-  }
-
-  const header = document.createElement('div');
-  header.className = 'search-results-header';
-  header.innerHTML = `<div class="results-count"><span class="count-number">${results.length}</span><span class="count-text">resultado${results.length !== 1 ? 's' : ''} encontrado${results.length !== 1 ? 's' : ''}</span></div>`;
-  container.appendChild(header);
-
-  const grouped: Record<string, typeof results> = {};
-  results.forEach(r => { (grouped[r.category] = grouped[r.category] || []).push(r); });
-
-  Object.entries(grouped).forEach(([cat, catResults]) => {
-    if (Object.keys(grouped).length > 1) {
-      const catHeader = document.createElement('div');
-      catHeader.className = 'category-header';
-      catHeader.innerHTML = `<div class="category-title">${cat}</div><div class="category-count">${catResults.length}</div>`;
-      container!.appendChild(catHeader);
+  type Topic = { url: string; title: string; category: string; section: string; description: string; tags?: string[] };
+  const menu = document.querySelector<HTMLDetailsElement>('.more')!;
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
     }
-    catResults.forEach((r, i) => {
-      const a = document.createElement('a');
-      a.href = r.url;
-      a.className = `search-result${i === 0 && Object.keys(grouped).length === 1 ? ' first-result' : ''}`;
-      const tagsHtml = r.matchedTags.length > 0
-        ? `<div class="result-tags">${r.matchedTags.map(t => `<span class="result-tag">${t}</span>`).join('')}</div>`
-        : '';
-      const scoreClass = r.relevanceScore > 50 ? 'high' : r.relevanceScore > 20 ? 'medium' : 'low';
-      a.innerHTML = `
-        <div class="result-icon-container">
-          <div class="result-icon">${r.icon}</div>
-          <div class="relevance-indicator ${scoreClass}"></div>
-        </div>
-        <div class="result-content">
-          <div class="result-title">${r.highlightedTitle}</div>
-          <div class="result-category-badge">${r.category}</div>
-          <div class="result-description">${r.highlightedDescription}</div>
-          ${tagsHtml}
-        </div>
-        <div class="result-arrow">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-          </svg>
-        </div>`;
-      container!.appendChild(a);
+  });
+  const input = document.querySelector<HTMLInputElement>('#searchInput')!;
+  const box = document.querySelector<HTMLElement>('.suggestions')!;
+  const clearButton = document.querySelector<HTMLButtonElement>('#clearSearch')!;
+  const status = box.querySelector('p')!;
+  const list = document.getElementById('searchResults')!;
+  let index: Promise<Topic[]> | undefined;
+  let selected = -1;
+
+  async function loadIndex(): Promise<Topic[]> {
+    const response = await fetch('/search-index.json');
+    if (!response.ok) throw new Error(String(response.status));
+    const { pages } = await response.json();
+    if (!Array.isArray(pages)) throw new Error('Índice no disponible');
+    return pages;
+  }
+
+  function score(topic: Topic, query: string) {
+    const title = topic.title.toLowerCase();
+    const tags = topic.tags?.map(tag => tag.toLowerCase()) ?? [];
+    return (title === query ? 100 : title.includes(query) ? 50 : 0)
+      + (tags.includes(query) ? 30 : tags.some(tag => tag.includes(query)) ? 15 : 0)
+      + (topic.category.toLowerCase().includes(query) ? 20 : 0)
+      + ((topic.description || '').toLowerCase().includes(query) ? 10 : 0)
+      + ((topic.section || '').toLowerCase().includes(query) ? 5 : 0);
+  }
+
+  function highlight(text: string, query: string) {
+    const fragment = document.createDocumentFragment();
+    let start = 0;
+    const lower = text.toLowerCase();
+    for (let i = lower.indexOf(query); i !== -1; i = lower.indexOf(query, start)) {
+      const mark = document.createElement('mark');
+      mark.textContent = text.slice(i, i + query.length);
+      fragment.append(text.slice(start, i), mark);
+      start = i + query.length;
+    }
+    fragment.append(text.slice(start));
+    return fragment;
+  }
+
+  function close() {
+    selected = -1;
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'false');
+    box.hidden = true;
+    list.replaceChildren();
+  }
+
+  function show(message: string) {
+    box.hidden = false;
+    box.scrollTop = 0;
+    input.setAttribute('aria-expanded', 'true');
+    status.textContent = message;
+  }
+
+  async function search() {
+    close();
+    clearButton.hidden = !input.value;
+    const query = input.value.trim().toLowerCase();
+    if (query.length < 2) return;
+    let topics;
+    try {
+      topics = await (index ??= loadIndex());
+    } catch {
+      index = undefined;
+      if (document.activeElement === input && query === input.value.trim().toLowerCase())
+        show('No se pudo cargar el índice. Pulsa Enter para reintentar.');
+      return;
+    }
+    if (document.activeElement !== input || query !== input.value.trim().toLowerCase()) return;
+    const results = topics.map(topic => ({ topic, rank: score(topic, query) }))
+      .filter(row => row.rank > 0).sort((a, b) => b.rank - a.rank).slice(0, 6);
+
+    list.replaceChildren();
+    results.forEach(({ topic }, i) => {
+      const link = document.createElement('a');
+      link.href = topic.url;
+      link.id = `suggestion-${i}`;
+      link.tabIndex = -1;
+      link.setAttribute('role', 'option');
+      link.setAttribute('aria-selected', 'false');
+      const details = document.createElement('span');
+      const matches = topic.tags?.filter(tag => tag.toLowerCase().includes(query)) ?? [];
+      details.append(highlight([topic.category, topic.description, ...matches].filter(Boolean).join(' · '), query));
+      link.append(highlight(topic.title, query), details);
+      list.append(link);
     });
+    show(results.length ? `${results.length} resultado${results.length === 1 ? '' : 's'}` : 'Sin coincidencias. Prueba otro término.');
+    document.dispatchEvent(new CustomEvent('search:results', { detail: results.map(row => row.topic) }));
+  }
+
+  function clearSearch() {
+    input.value = '';
+    clearButton.hidden = true;
+    close();
+    input.focus();
+  }
+  clearButton.addEventListener('click', clearSearch);
+  input.addEventListener('input', search);
+  input.addEventListener('focus', () => {
+    if (box.hidden) search();
   });
-
-  container.style.display = 'block';
-
-  // Emit event so homepage can react
-  document.dispatchEvent(new CustomEvent('search:results', { detail: results }));
-}
-
-function hideSearchResults() {
-  const container = document.getElementById('searchResults');
-  if (container) container.style.display = 'none';
-  document.dispatchEvent(new CustomEvent('search:results', { detail: [] }));
-}
-
-function clearSearch() {
-  const input = document.getElementById('searchInput') as HTMLInputElement | null;
-  if (input) input.value = '';
-  hideSearchResults();
-}
-
-function focusSearch() {
-  const input = document.getElementById('searchInput') as HTMLInputElement | null;
-  if (input) { input.focus(); input.select?.(); }
-}
-
-function initSearch() {
-  const input = document.getElementById('searchInput') as HTMLInputElement | null;
-  if (!input) return;
-
-  input.addEventListener('input', async (e) => {
-    const query = (e.target as HTMLInputElement).value.trim();
-    await loadSearchIndex();
-    if (query.length >= 2) {
-      showSearchResults(performSearch(query));
-    } else {
-      hideSearchResults();
-    }
-  });
-
-  input.addEventListener('keydown', (e) => {
-    const container = document.getElementById('searchResults');
-    if (!container || container.style.display === 'none') return;
-    const items = container.querySelectorAll('.search-result:not(.no-results)');
-    const current = container.querySelector('.search-result.active');
-    let idx = current ? Array.from(items).indexOf(current) : -1;
-
-    if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(idx + 1, items.length - 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(idx - 1, 0); }
-    else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (idx >= 0) {
-        const href = (items[idx] as HTMLAnchorElement).href;
-        if (href) window.location.href = href;
-      }
-      return;
-    } else if (e.key === 'Escape') {
+  input.closest<HTMLElement>('.search')!.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
       clearSearch();
-      input.blur();
       return;
-    } else return;
-
-    items.forEach((item, i) => item.classList.toggle('active', i === idx));
+    }
+    if (event.target === clearButton) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const item = list.querySelectorAll('a')[Math.max(0, selected)];
+      if (item) item.click();
+      else search();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key) || !list.childElementCount) return;
+    event.preventDefault();
+    selected = Math.max(0, Math.min(list.childElementCount - 1, selected + (event.key === 'ArrowDown' ? 1 : -1)));
+    Array.from(list.children).forEach((el, i) => el.setAttribute('aria-selected', String(selected === i)));
+    const active = list.children[selected];
+    input.setAttribute('aria-activedescendant', active.id);
+    active.scrollIntoView({ block: 'nearest' });
   });
-
-  document.addEventListener('click', (e) => {
-    const searchContainer = document.querySelector('.search-container');
-    if (searchContainer && !searchContainer.contains(e.target as Node)) {
-      hideSearchResults();
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      input.focus();
+      input.select();
     }
   });
-}
-
-document.addEventListener('DOMContentLoaded', async () => {
-  await loadSearchIndex();
-  initSearch();
-
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-      e.preventDefault();
-      focusSearch();
-    }
-  });
-
-});
+  function dismissOutside(event: Event) {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest('.search') && !box.hidden) close();
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+  document.addEventListener('focusin', dismissOutside);
+  document.addEventListener('click', dismissOutside);
 </script>
 
 <style>
-/* Search results dropdown — global styles used on every page */
-.search-results-modern {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-  border-radius: 1rem;
-  box-shadow: 0 25px 50px rgba(0,0,0,0.4);
-  border: 1px solid rgba(148,163,184,0.2);
-  z-index: 1000;
-  max-height: 500px;
-  overflow-y: auto;
-  margin-top: 12px;
-  display: none;
-  backdrop-filter: blur(20px);
-}
-.search-results-header {
-  padding: 1rem 1.25rem 0.5rem;
-  border-bottom: 1px solid rgba(148,163,184,0.1);
-  margin-bottom: 0.5rem;
-}
-.results-count { display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.875rem; }
-.count-number {
-  background: linear-gradient(45deg,#3b82f6,#8b5cf6);
-  color: #fff;
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.75rem;
-}
-.count-text { color: #94a3b8; }
-.category-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1.25rem 0.5rem;
-  margin: 0.5rem 0;
-  border-top: 1px solid rgba(148,163,184,0.1);
-}
-.category-title { color: #f1f5f9; font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.category-count { background: rgba(59,130,246,0.2); color: #93c5fd; padding: 0.125rem 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 500; }
-.search-result {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  text-decoration: none;
-  color: inherit;
-  border-bottom: 1px solid rgba(148,163,184,0.1);
-  transition: all 0.3s ease;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-.search-result::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(45deg,rgba(59,130,246,0.05),rgba(139,92,246,0.05));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.search-result:hover::before, .search-result.active::before { opacity: 1; }
-.search-result:hover, .search-result.active { transform: translateX(8px); border-color: rgba(59,130,246,0.3); }
-.search-result:last-child { border-bottom: none; border-radius: 0 0 1rem 1rem; }
-.search-result.first-result { background: linear-gradient(45deg,rgba(16,185,129,0.1),rgba(6,182,212,0.1)); border-left: 3px solid #10b981; }
-.search-result.no-results { cursor: default; border: none; justify-content: center; padding: 2rem; }
-.search-result.no-results::before { display: none; }
-.search-result.no-results:hover { transform: none; }
-.no-results-content { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
-.no-results-icon { font-size: 3rem; opacity: 0.5; }
-.no-results-title { color: #f1f5f9; font-weight: 600; font-size: 1.125rem; }
-.no-results-description { color: #94a3b8; font-size: 0.875rem; }
-.result-icon-container { position: relative; flex-shrink: 0; }
-.result-icon {
-  font-size: 1.5rem;
-  width: 3rem; height: 3rem;
-  background: linear-gradient(135deg,rgba(59,130,246,0.2),rgba(139,92,246,0.2));
-  border-radius: 0.75rem;
-  display: flex; align-items: center; justify-content: center;
-  border: 1px solid rgba(59,130,246,0.3);
-  position: relative; overflow: hidden;
-}
-.result-icon::before {
-  content: '';
-  position: absolute;
-  top: -50%; left: -50%;
-  width: 200%; height: 200%;
-  background: linear-gradient(45deg,transparent,rgba(255,255,255,0.1),transparent);
-  transform: translateX(-100%) translateY(-100%) rotate(45deg);
-  transition: transform 0.6s ease;
-}
-.search-result:hover .result-icon::before { transform: translateX(100%) translateY(100%) rotate(45deg); }
-.relevance-indicator { position: absolute; top: -2px; right: -2px; width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 2px solid #1e293b; }
-.relevance-indicator.high { background: #10b981; }
-.relevance-indicator.medium { background: #f59e0b; }
-.relevance-indicator.low { background: #64748b; }
-.result-content { flex: 1; min-width: 0; position: relative; z-index: 1; }
-.result-title { font-weight: 600; color: #f8fafc; margin-bottom: 0.375rem; font-size: 1rem; line-height: 1.4; }
-.result-category-badge {
-  display: inline-block;
-  background: linear-gradient(45deg,rgba(59,130,246,0.2),rgba(139,92,246,0.2));
-  color: #93c5fd;
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.375rem;
-  font-size: 0.75rem; font-weight: 500;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
-  border: 1px solid rgba(59,130,246,0.3);
-}
-.result-description { font-size: 0.875rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 0.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.result-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.5rem; }
-.result-tag { background: rgba(16,185,129,0.1); color: #34d399; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 500; border: 1px solid rgba(16,185,129,0.3); }
-.result-arrow { color: #64748b; transition: all 0.3s ease; flex-shrink: 0; }
-.search-result:hover .result-arrow { color: #93c5fd; transform: translateX(4px); }
-.search-highlight { background: linear-gradient(45deg,#fbbf24,#f59e0b); color: #1e293b; padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-weight: 600; box-shadow: 0 0 0 1px rgba(245,158,11,0.3); }
-.search-results-modern::-webkit-scrollbar { width: 6px; }
-.search-results-modern::-webkit-scrollbar-track { background: rgba(148,163,184,0.1); }
-.search-results-modern::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 3px; }
-.search-results-modern::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.5); }
+  .skip-link { position: fixed; top: -6rem; left: 1rem; background: var(--va-surface); padding: .75rem; z-index: 5; }
+  .skip-link:focus { top: .75rem; }
+  .masthead { border-bottom: 1px solid var(--va-divider); background: var(--va-canvas); position: sticky; top: 0; z-index: 3; }
+  .kb-shell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; padding-block: .5rem; align-items: center; }
+  .brand, nav, .search { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; }
+  .brand { font-size: 1.125rem; font-weight: 600; width: fit-content; }
+  .related { display: none; }
+  .more { position: relative; }
+  .more summary { display: flex; align-items: center; gap: .25rem; list-style: none; color: var(--va-link); line-height: 2.75rem; font-size: .9375rem; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more[open] summary :global(svg) { transform: rotate(180deg); }
+  .more nav { position: absolute; top: 100%; right: 0; display: block; width: 12rem; background: var(--va-surface); border: 1px solid var(--va-control-border); border-radius: .5rem; padding: .25rem 1rem; z-index: 1; }
+  .search { grid-column: 1 / -1; }
+  nav a { display: flex; align-items: center; gap: .25rem; min-height: 2.75rem; color: var(--va-muted); font-size: .9375rem; }
+  nav a:hover { text-decoration: underline; color: var(--va-focus); }
+  .search { position: relative; color: var(--va-muted); border: 1px solid var(--va-control-border); border-radius: .5rem; padding-inline: .85rem; background: var(--va-surface); }
+  .search:focus-within { outline: 2px solid var(--va-focus); outline-offset: 2px; }
+  input { min-width: 0; flex: 1; height: 2.75rem; font-size: 1rem; color: var(--va-text); }
+  input::placeholder { color: var(--va-muted); }
+  input::-webkit-search-cancel-button { display: none; }
+  #clearSearch { color: var(--va-link); font-size: .875rem; min-height: 2.75rem; }
+  #clearSearch:hover { text-decoration: underline; }
+  .search input:focus { outline: none; }
+  kbd { display: none; font-size: .8125rem; }
+  .suggestions { position: absolute; top: calc(100% + .55rem); left: 0; right: 0; background: var(--va-surface); border: 1px solid var(--va-control-border); border-radius: .5rem; max-height: min(26rem, 55dvh); overflow: auto; box-shadow: 0 1rem 2rem #0004; }
+  .suggestions p { padding: .65rem 1rem; font-size: .875rem; }
+  #searchResults :global(a) { display: block; padding: .65rem 1rem; border-top: 1px solid var(--va-divider); color: var(--va-text); font-weight: 600; }
+  #searchResults :global(span) { display: block; font-size: .875rem; font-weight: 400; color: var(--va-muted); }
+  #searchResults :global(mark) { background: transparent; color: var(--va-focus); text-decoration: underline; }
+  #searchResults :global(a:is(:hover,[aria-selected=true])) { background: var(--va-canvas); box-shadow: inset .2rem 0 var(--va-focus); }
+  @media (min-width: 40rem) {
+    .kb-shell { grid-template-columns: auto minmax(0,1fr) auto; gap: 1.5rem; padding-block: .75rem; }
+    .search { grid-column: 2; grid-row: 1; }
+    .more { grid-column: 3; }
+    #clearSearch[hidden] + kbd { display: block; }
+  }
+  @media (min-width: 58rem) {
+    .kb-shell { grid-template-columns: auto minmax(0, 30rem) auto; justify-content: space-between; padding-block: 1rem; }
+    .related { display: flex; gap: 1.5rem; }
+    .more { display: none; }
+  }
 </style>
