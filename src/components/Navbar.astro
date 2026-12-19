@@ -1,9 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import Terminal from '@lucide/astro/icons/terminal';
+import Flag from '@lucide/astro/icons/flag';
 
 const sites = [
-  { name: 'Cheatsheets', url: 'https://cheats.villaarreola.com' },
-  { name: 'CTF Writeups', url: 'https://ctf.villaarreola.com' },
+  { name: 'Cheatsheets', url: 'https://cheats.villaarreola.com', icon: Terminal },
+  { name: 'CTF Writeups', url: 'https://ctf.villaarreola.com', icon: Flag },
 ];
 ---
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -16,7 +18,11 @@ const sites = [
     <details class="more">
       <summary>Sitios <Icon name="down" /></summary>
       <nav aria-label="Sitios relacionados">
-        {sites.map(site => <a href={site.url} target="_blank" rel="noopener">{site.name} <Icon name="external" size={14} /></a>)}
+        {sites.map(({ name, url, icon: ProductIcon }) => (
+          <a href={url} target="_blank" rel="noopener">
+            <ProductIcon size={18} stroke-width={2} aria-hidden="true" focusable="false" />{name}
+          </a>
+        ))}
       </nav>
     </details>
     <div class="search" role="search">
@@ -32,7 +38,11 @@ const sites = [
       </div>
     </div>
     <nav class="related" aria-label="Sitios relacionados">
-      {sites.map(site => <a href={site.url} target="_blank" rel="noopener">{site.name} <Icon name="external" size={14} /></a>)}
+      {sites.map(({ name, url, icon: ProductIcon }) => (
+        <a href={url} target="_blank" rel="noopener">
+          <ProductIcon size={18} stroke-width={2} aria-hidden="true" focusable="false" />{name}
+        </a>
+      ))}
     </nav>
   </div>
 </header>
@@ -206,8 +216,9 @@ const sites = [
   .more[open] summary :global(svg) { transform: rotate(180deg); }
   .more nav { position: absolute; top: 100%; right: 0; display: block; width: 12rem; background: var(--va-surface); border: 1px solid var(--va-control-border); border-radius: .5rem; padding: .25rem 1rem; z-index: 1; }
   .search { grid-column: 1 / -1; }
-  nav a { display: flex; align-items: center; gap: .25rem; min-height: 2.75rem; color: var(--va-muted); font-size: .9375rem; }
-  nav a:hover { text-decoration: underline; color: var(--va-focus); }
+  nav a { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: var(--va-muted); font-size: .9375rem; }
+  nav a :global(svg) { flex-shrink: 0; }
+  nav a:is(:hover, :focus-visible, :active, [aria-current="page"]) { text-decoration: underline; color: var(--va-focus); }
   .search { position: relative; color: var(--va-muted); border: 1px solid var(--va-control-border); border-radius: .5rem; padding-inline: .85rem; background: var(--va-surface); }
   .search:focus-within { outline: 2px solid var(--va-focus); outline-offset: 2px; }
   input { min-width: 0; flex: 1; height: 2.75rem; font-size: 1rem; color: var(--va-text); }
